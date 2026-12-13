@@ -2,15 +2,16 @@ from playwright.sync_api import sync_playwright
 import random
 import time
 import json
-from amzpy import AmazonScraper
 
-# Initialize AmzPy Scraper
-# (It might keep a session, so global might be better, but let's instantiate per request for thread safety if needed, or check thread safety)
-# The library uses curl_cffi which usually handles sessions well.
-
-from product_catalog import PRODUCT_CATALOG
+from curated_products import CURATED_PRODUCTS as PRODUCT_CATALOG
 from difflib import SequenceMatcher
 import os
+
+try:
+    from duckduckgo_search import DDGS
+except ImportError:
+    DDGS = None
+
 from ai_review_generator import generate_ai_reviews
 
 # Load Kaggle Product Index (if available)
@@ -28,6 +29,9 @@ except Exception as e:
 
 # Dynamic Image Fetcher
 def fetch_dynamic_image(query):
+    if DDGS is None:
+        return "https://placehold.co/400x400?text=No+Image"
+
     try:
         print(f"DEBUG: Fetching dynamic image for '{query}' from DuckDuckGo...")
         with DDGS() as ddgs:
@@ -43,6 +47,9 @@ def fetch_dynamic_image(query):
 
 # Dynamic Price Fetcher (Best Effort)
 def fetch_dynamic_price(query):
+    if DDGS is None:
+        return None
+
     import re
     search_query = f"{query} price in india"
     try:

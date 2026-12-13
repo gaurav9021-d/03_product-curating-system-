@@ -31,7 +31,7 @@ ChartJS.register(
     Legend
 );
 
-import { fallbackCatalog } from '../data/fallbackCatalog';
+import { curatedCatalog as fallbackCatalog } from '../data/curatedCatalog';
 import axios from 'axios';
 // ... existing imports
 
@@ -187,17 +187,22 @@ const ProductDetails = () => {
                         id: id,
                         name: catalogProduct.name,
                         image: catalogProduct.image,
-                        gallery: [catalogProduct.image],
+                        gallery: catalogProduct.gallery || [catalogProduct.image],
                         rating: catalogProduct.rating,
                         reviews_count: catalogProduct.reviews_count,
                         price: catalogProduct.price,
                         original_price: catalogProduct.original_price,
                         discount: discount,
-                        highlights: [],
+                        highlights: catalogProduct.highlights || [],
                         price_comparison: catalogProduct.price_comparison,
                         ai_recommendation: catalogProduct.ai_recommendation,
                         price_history: priceHistory,
                         ai_reviews: aiReviews,
+                        description: catalogProduct.description,
+                        brand: catalogProduct.brand,
+                        source: catalogProduct.source,
+                        lastUpdated: catalogProduct.lastUpdated,
+                        priceDisclaimer: catalogProduct.priceDisclaimer,
                     });
                     setSelectedImage(catalogProduct.image);
                 } else {
@@ -898,6 +903,19 @@ const ProductDetails = () => {
                             </div>
                         </div>
 
+                        {/* Product Description & Source Disclaimer */}
+                        <div className="bg-white dark:bg-darkSurface rounded-2xl p-6 border border-gray-100 dark:border-gray-800">
+                            {/* Description (Curated Catalog) */}
+                            {product.description && (
+                                <p className="text-sm text-gray-600 dark:text-gray-300 mb-4 leading-relaxed">{product.description}</p>
+                            )}
+                            {product.lastUpdated && (
+                                <p className="text-xs text-gray-500 dark:text-gray-400 mb-2">Catalog updated: {product.lastUpdated} • Source: {product.source || 'Curated retail listing'}</p>
+                            )}
+                            {product.priceDisclaimer && (
+                                <p className="text-xs text-amber-700 dark:text-amber-400 mt-2">{product.priceDisclaimer}</p>
+                            )}
+                        </div>
                     </div>
                 </div>
             </main>

@@ -6,6 +6,7 @@ import Navbar from '../components/Navbar';
 import Footer from '../components/Footer';
 import ProductCard from '../components/ProductCard';
 import axios from 'axios';
+import { curatedCatalog as fallbackCatalog } from '../data/curatedCatalog';
 
 const categoryConfig = [
     { name: 'Smartphones', icon: Smartphone, color: 'text-blue-500' },
@@ -16,9 +17,7 @@ const categoryConfig = [
     { name: 'Footwear', icon: Footprints, color: 'text-red-500' },
 ];
 
-import { fallbackCatalog } from '../data/fallbackCatalog';
-
-// Generate fallback array from the massive object catalog, randomizing order
+// Generate fallback array from the verified curated catalog.
 const generateFallbackProducts = (categoryName) => {
     // If "All" or empty category, pick any 40 items. Otherwise pick 40 from that category.
     const allProducts = Object.entries(fallbackCatalog).map(([id, p]) => ({ ...p, id, platform: p.price_comparison[0]?.store || 'Amazon', discount: p.original_price && p.original_price > p.price ? Math.round((1 - p.price / p.original_price) * 100) : 0 }));
