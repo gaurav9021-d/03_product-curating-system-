@@ -65,8 +65,8 @@ const Products = () => {
             try {
                 // Determine the mock Python endpoint
                 const url = categoryParam && categoryParam !== 'All'
-                    ? `http://localhost:5001/products?category=${categoryParam}`
-                    : `http://localhost:5001/products`;
+                    ? `${import.meta.env.VITE_AI_URL || 'http://localhost:5001'}/products?category=${categoryParam}`
+                    : `${import.meta.env.VITE_AI_URL || 'http://localhost:5001'}/products`;
 
                 const response = await axios.get(url);
                 const transformed = response.data.map(p => ({

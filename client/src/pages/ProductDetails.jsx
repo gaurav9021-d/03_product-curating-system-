@@ -130,7 +130,8 @@ const ProductDetails = () => {
                 }
 
                 // Fetch from Python Service
-                const response = await axios.get(`http://localhost:5001/scrape?query=${encodeURIComponent(query)}`);
+                const aiUrl = import.meta.env.VITE_AI_URL || 'http://localhost:5001';
+                const response = await axios.get(`${aiUrl}/scrape?query=${encodeURIComponent(query)}`);
 
                 const scrapedData = response.data;
                 const baseData = mockProductDetails;
