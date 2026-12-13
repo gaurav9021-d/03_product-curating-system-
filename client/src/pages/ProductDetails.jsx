@@ -43,8 +43,6 @@ const ProductDetails = () => {
     // State for product data
     const [product, setProduct] = useState(null);
     const [loading, setLoading] = useState(true);
-    const [error, setError] = useState(null);
-
     const [selectedImage, setSelectedImage] = useState("");
     const [activeReviewTab, setActiveReviewTab] = useState('amazon');
     const [selectedEmi, setSelectedEmi] = useState(null);
@@ -170,7 +168,7 @@ const ProductDetails = () => {
                 setProduct(finalProduct);
                 setSelectedImage(finalProduct.image);
 
-            } catch (err) {
+            } catch {
                 console.error("AI service not available, using local fallback catalog");
 
                 // Look up product in local fallback catalog by ID

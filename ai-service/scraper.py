@@ -20,11 +20,11 @@ try:
     if os.path.exists(index_path):
         with open(index_path, 'r', encoding='utf-8') as f:
             PRODUCT_INDEX = json.load(f)
-        print(f"✅ Loaded product index with {len(PRODUCT_INDEX)} unique products")
+        print(f"[OK] Loaded product index with {len(PRODUCT_INDEX)} unique products")
     else:
-        print("⚠️  Product index not found. Run 'python load_kaggle_data.py' first.")
+        print("[WARN] Product index not found. Run the Kaggle loader first.")
 except Exception as e:
-    print(f"⚠️  Could not load product index: {e}")
+    print(f"[WARN] Could not load product index: {e}")
 
 # Dynamic Image Fetcher
 def fetch_dynamic_image(query):
@@ -227,7 +227,7 @@ def find_best_match_in_index(query):
             best_match_key = key
     
     if best_match_key:
-        print(f"✅ Found match in index: '{best_match_key}' (similarity: {best_score:.2f})")
+        print(f"[OK] Found match in index: '{best_match_key}' (similarity: {best_score:.2f})")
         return PRODUCT_INDEX[best_match_key]
     
     return None

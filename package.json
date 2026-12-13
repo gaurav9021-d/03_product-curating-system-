@@ -1,0 +1,13 @@
+{
+  "name": "smartpick-product-curating-system",
+  "private": true,
+  "scripts": {
+    "dev": "concurrently -n client,server,ai -c cyan,green,yellow \"npm --prefix client run dev -- --host 0.0.0.0\" \"npm --prefix server start\" \"python -X utf8 ai-service/app.py\"",
+    "build": "npm --prefix client run build",
+    "lint": "npm --prefix client run lint",
+    "install:all": "npm --prefix client install && npm --prefix server install && python -m pip install -r ai-service/requirements.txt"
+  },
+  "devDependencies": {
+    "concurrently": "^9.2.1"
+  }
+}

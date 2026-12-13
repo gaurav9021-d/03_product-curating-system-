@@ -18,7 +18,7 @@ const GoogleIcon = () => (
 
 const Register = () => {
     const navigate = useNavigate();
-    const { signup, loginWithGoogle, sendPhoneOTP, verifyPhoneOTP } = useAuth();
+    const { signup, loginWithGoogle } = useAuth();
     
     // Step 1: Normal Registration Data
     const [formData, setFormData] = useState({
@@ -71,7 +71,7 @@ const Register = () => {
             } else {
                 setError(result.message);
             }
-        } catch (err) {
+        } catch {
             setError('Something went wrong. Please try again.');
         } finally {
             setLoading(false);

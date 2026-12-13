@@ -6,7 +6,6 @@ import Navbar from '../components/Navbar';
 import Footer from '../components/Footer';
 import ProductCard from '../components/ProductCard';
 import axios from 'axios';
-import { useInView } from 'react-intersection-observer';
 
 const categoryConfig = [
     { name: 'Smartphones', icon: Smartphone, color: 'text-blue-500' },
@@ -43,8 +42,6 @@ const Products = () => {
     // Start with empty products or initial fetch triggered immediately
     const [products, setProducts] = useState([]);
     const [loading, setLoading] = useState(true);
-    const [error, setError] = useState(null);
-    const [viewMode, setViewMode] = useState('grid');
     const [priceRange, setPriceRange] = useState(150000); // Updated max price
     const [selectedCategories, setSelectedCategories] = useState([]);
     const [selectedRatings, setSelectedRatings] = useState([]);
@@ -52,10 +49,6 @@ const Products = () => {
     const [searchTerm, setSearchTerm] = useState("");
     const [showCategoryFilter, setShowCategoryFilter] = useState(true);
     const [showRatingFilter, setShowRatingFilter] = useState(true);
-    const [inViewRef, inView] = useInView({
-        threshold: 0,
-        triggerOnce: true
-    });
 
     // Read category from URL on mount
     useEffect(() => {
@@ -63,12 +56,11 @@ const Products = () => {
         if (urlCategory) {
             setSelectedCategories([urlCategory]);
         }
-    }, []);
+    }, [searchParams]);
 
     useEffect(() => {
         const fetchProducts = async () => {
             setLoading(true);
-            setError(null);
             const categoryParam = searchParams.get('category'); // Define categoryParam here
             try {
                 // Determine the mock Python endpoint
@@ -84,7 +76,7 @@ const Products = () => {
                     platform: p.ai_recommendation?.store || 'Amazon'
                 }));
                 setProducts(transformed);
-            } catch (err) {
+            } catch {
                 console.warn("AI service not available, using fallback products");
                 // Use massive fallback catalog
                 setProducts(generateFallbackProducts(categoryParam));
@@ -93,7 +85,7 @@ const Products = () => {
             }
         };
         fetchProducts();
-    }, []);
+    }, [searchParams]); // Added searchParams as a dependency
 
     const toggleCategory = (category) => {
         setSelectedCategories(prev => {

@@ -43,6 +43,15 @@ const categoryCards = [
 ];
 
 // Countdown Timer Component
+const TimeBox = ({ value, label }) => (
+    <div className="flex flex-col items-center">
+        <div className="bg-gray-900 dark:bg-white text-white dark:text-gray-900 font-mono font-bold text-xl md:text-2xl w-12 h-12 md:w-14 md:h-14 flex items-center justify-center rounded-xl shadow-lg">
+            {String(value).padStart(2, '0')}
+        </div>
+        <span className="text-[10px] text-gray-500 mt-1 uppercase tracking-wider">{label}</span>
+    </div>
+);
+
 const CountdownTimer = () => {
     const [time, setTime] = useState({ hours: 7, minutes: 42, seconds: 18 });
     useEffect(() => {
@@ -58,15 +67,6 @@ const CountdownTimer = () => {
         }, 1000);
         return () => clearInterval(timer);
     }, []);
-
-    const TimeBox = ({ value, label }) => (
-        <div className="flex flex-col items-center">
-            <div className="bg-gray-900 dark:bg-white text-white dark:text-gray-900 font-mono font-bold text-xl md:text-2xl w-12 h-12 md:w-14 md:h-14 flex items-center justify-center rounded-xl shadow-lg">
-                {String(value).padStart(2, '0')}
-            </div>
-            <span className="text-[10px] text-gray-500 mt-1 uppercase tracking-wider">{label}</span>
-        </div>
-    );
 
     return (
         <div className="flex gap-2 md:gap-3 items-center">

@@ -13,9 +13,20 @@ app.use(cors());
 app.use(express.json());
 
 // Database Connection
-mongoose.connect(process.env.MONGO_URI)
-    .then(() => console.log('MongoDB Connected'))
-    .catch(err => console.error('MongoDB Connection Error:', err));
+const startDatabase = async () => {
+    if (process.env.MONGO_URI) {
+        await mongoose.connect(process.env.MONGO_URI);
+        console.log('MongoDB Connected');
+        return;
+    }
+
+    const { MongoMemoryServer } = require('mongodb-memory-server');
+    const memoryServer = await MongoMemoryServer.create();
+    await mongoose.connect(memoryServer.getUri());
+    console.log('Embedded MongoDB Connected');
+};
+
+startDatabase().catch(err => console.error('MongoDB Connection Error:', err));
 
 // Routes
 app.get('/', (req, res) => {
@@ -35,11 +46,15 @@ app.post('/api/chat', async (req, res) => {
             content: `You are SmartPick AI Assistant — a helpful, friendly shopping assistant for the SmartPick price comparison platform. You help users find the best deals on smartphones, laptops, audio, watches, gaming consoles, and footwear. You can discuss product features, compare prices, and give shopping advice. Be concise, helpful, and enthusiastic. If asked about prices, mention that SmartPick compares across Amazon, Flipkart, Croma & Meesho. Keep responses short (2-3 sentences max) unless the user asks for detail.`
         };
 
+        if (!process.env.SARVAM_API_KEY) {
+            return res.status(503).json({ reply: 'AI chat is not configured on this server.' });
+        }
+
         const response = await fetch('https://api.sarvam.ai/v1/chat/completions', {
             method: 'POST',
             headers: {
                 'Content-Type': 'application/json',
-                'api-subscription-key': 'sk_lon2hugh_lqNoItxsImOMkLwZC2ohF9A7'
+                'api-subscription-key': process.env.SARVAM_API_KEY
             },
             body: JSON.stringify({
                 model: 'sarvam-m',

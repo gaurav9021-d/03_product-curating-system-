@@ -1,6 +1,7 @@
 import json
 import random
 import re
+import os
 
 # ============================================================
 # 100 PRODUCT CATALOG GENERATOR FOR SMARTPICK
@@ -257,7 +258,8 @@ catalog = build_catalog()
 # Write as JS module
 js_content = "export const fallbackCatalog = " + json.dumps(catalog, indent=2, ensure_ascii=False) + ";\n"
 
-output_path = r"c:\Users\harsh\OneDrive\Desktop\mini project 2\client\src\data\fallbackCatalog.js"
+repo_root = os.path.abspath(os.path.join(os.path.dirname(__file__), '..'))
+output_path = os.path.join(repo_root, 'client', 'src', 'data', 'fallbackCatalog.js')
 with open(output_path, 'w', encoding='utf-8') as f:
     f.write(js_content)
 

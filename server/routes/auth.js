@@ -16,6 +16,11 @@ const generateOTP = () => {
 router.post('/send-otp', async (req, res) => {
     const { email } = req.body;
 
+    // Validate email
+    if (!email || typeof email !== 'string' || !/^\S+@\S+\.\S+$/.test(email)) {
+        return res.status(400).json({ message: 'Valid email is required' });
+    }
+
     try {
         // Check if user already exists
         let user = await User.findOne({ email });
@@ -29,7 +34,7 @@ router.post('/send-otp', async (req, res) => {
         await Otp.findOneAndUpdate(
             { email },
             { otp, createdAt: Date.now() },
-            { upsert: true, new: true }
+            { upsert: true, returnDocument: 'after' }
         );
 
         // Send OTP Email
@@ -55,6 +60,15 @@ router.post('/send-otp', async (req, res) => {
 // @desc    Verify OTP and Register User
 router.post('/register', async (req, res) => {
     const { name, email, password, otp } = req.body;
+
+    // Validate fields
+    if (!name || !email || !password || !otp) {
+        return res.status(400).json({ message: 'Name, email, password, and OTP are required' });
+    }
+
+    if (typeof password !== 'string' || password.length < 6) {
+        return res.status(400).json({ message: 'Password must be at least 6 characters long' });
+    }
 
     try {
         // Verify OTP
@@ -103,6 +117,17 @@ router.post('/register', async (req, res) => {
 router.post('/login', async (req, res) => {
     const { email, password } = req.body;
 
+    // Validate fields
+    if (!email || !password) {
+        return res.status(400).json({ message: 'Email and password are required' });
+    }
+    if (typeof email !== 'string') {
+        return res.status(400).json({ message: 'Valid email is required' });
+    }
+    if (typeof password !== 'string') {
+        return res.status(400).json({ message: 'Valid password is required' });
+    }
+
     try {
         const user = await User.findOne({ email });
         if (!user) {
@@ -117,7 +142,7 @@ router.post('/login', async (req, res) => {
             return res.status(400).json({ message: 'Invalid Credentials' });
         }
 
-        const token = jwt.sign({ id: user._id }, process.env.JWT_SECRET, { expiresIn: '1h' });
+        const token = jwt.sign({ id: user._id }, process.env.JWT_SECRET || 'local-development-secret-change-before-production', { expiresIn: '1h' });
 
         res.json({ token, user: { id: user._id, name: user.name, email: user.email } });
 

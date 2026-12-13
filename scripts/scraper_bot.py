@@ -2,6 +2,10 @@ import asyncio
 from playwright.async_api import async_playwright
 import json
 import random
+import os
+
+REPO_ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), '..'))
+CATALOG_PATH = os.path.join(REPO_ROOT, 'ai-service', 'data', 'catalogs', 'real_amazon_catalog.json')
 
 CATEGORIES = [
     "Smartphones", "Laptops", "Headphones", "Smartwatches", 
@@ -175,7 +179,7 @@ async def main():
         
     print(f"Scraping complete. Found {len(catalog)} high-quality real products.")
     
-    with open("real_amazon_catalog.json", "w", encoding="utf-8") as f:
+    with open(CATALOG_PATH, "w", encoding="utf-8") as f:
         json.dump(catalog, f, indent=2, ensure_ascii=False)
         
 if __name__ == "__main__":

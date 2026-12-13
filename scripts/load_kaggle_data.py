@@ -10,6 +10,10 @@ import re
 from difflib import SequenceMatcher
 import os
 
+AI_SERVICE_DIR = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', 'ai-service'))
+DATA_DIR = os.path.join(AI_SERVICE_DIR, 'data')
+PRODUCT_INDEX_PATH = os.path.join(AI_SERVICE_DIR, 'product_index.json')
+
 def normalize_product_name(name):
     """Normalize product name for better matching"""
     if pd.isna(name):
@@ -49,7 +53,7 @@ def load_amazon_dataset():
     print("📦 Loading Amazon dataset...")
     
     try:
-        df = pd.read_csv('data/amazon.csv', encoding='utf-8')
+        df = pd.read_csv(os.path.join(DATA_DIR, 'amazon.csv'), encoding='utf-8')
         products = []
         
         for idx, row in df.iterrows():
@@ -85,7 +89,7 @@ def load_flipkart_dataset():
     print("📦 Loading Flipkart dataset...")
     
     try:
-        df = pd.read_csv('data/flipkart.csv', encoding='utf-8')
+        df = pd.read_csv(os.path.join(DATA_DIR, 'flipkart.csv'), encoding='utf-8')
         products = []
         
         for idx, row in df.iterrows():
@@ -123,7 +127,7 @@ def load_croma_dataset():
     print("📦 Loading Croma dataset...")
     
     try:
-        df = pd.read_csv('data/croma.csv', encoding='utf-8')
+        df = pd.read_csv(os.path.join(DATA_DIR, 'croma.csv'), encoding='utf-8')
         products = []
         
         for idx, row in df.iterrows():
@@ -159,7 +163,7 @@ def load_meesho_dataset():
     print("📦 Loading Meesho dataset...")
     
     try:
-        df = pd.read_csv('data/meesho.csv', encoding='utf-8')
+        df = pd.read_csv(os.path.join(DATA_DIR, 'meesho.csv'), encoding='utf-8')
         products = []
         
         for idx, row in df.iterrows():
@@ -262,7 +266,7 @@ if __name__ == "__main__":
     product_index = build_product_index()
     
     # Save to JSON
-    save_product_index(product_index)
+    save_product_index(product_index, PRODUCT_INDEX_PATH)
     
     print("\n" + "=" * 60)
     print("  ✅ Process Complete!")

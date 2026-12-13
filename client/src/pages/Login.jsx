@@ -45,7 +45,7 @@ const Login = () => {
             } else {
                 setError(result.message);
             }
-        } catch (err) {
+        } catch {
             setError('Something went wrong. Please try again.');
         } finally {
             setLoading(false);
@@ -63,7 +63,7 @@ const Login = () => {
                 setError(result.message);
             }
         } catch {
-            setError('Google sign-in failed. Please try again.');
+            setError('Something went wrong. Please try again.');
         } finally {
             setGoogleLoading(false);
         }
