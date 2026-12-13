@@ -5,6 +5,6 @@
   "outputDirectory": "client/dist",
   "framework": "vite",
   "rewrites": [
-    { "source": "/((?!assets/|logos/).*)", "destination": "/index.html" }
+    { "source": "/((?!api/|assets/|logos/).*)", "destination": "/index.html" }
   ]
 }
