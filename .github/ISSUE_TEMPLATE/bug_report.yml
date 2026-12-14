@@ -1,0 +1,48 @@
+name: Bug Report
+description: Report a problem in SmartPick
+labels:
+  - bug
+body:
+  - type: textarea
+    id: description
+    attributes:
+      label: Description
+      description: What happened, and what did you expect to happen?
+    validations:
+      required: true
+  - type: textarea
+    id: reproduction
+    attributes:
+      label: Reproduction Steps
+      placeholder: |
+        1. Open...
+        2. Search...
+        3. Click...
+    validations:
+      required: true
+  - type: dropdown
+    id: area
+    attributes:
+      label: Component
+      options:
+        - Frontend
+        - Express API
+        - Flask AI/data service
+        - Authentication
+        - Scraping/catalog data
+        - Documentation
+        - Deployment
+    validations:
+      required: true
+  - type: textarea
+    id: environment
+    attributes:
+      label: Environment
+      placeholder: OS, browser, Node.js, Python, service URL
+    validations:
+      required: true
+  - type: textarea
+    id: logs
+    attributes:
+      label: Logs
+      description: Include only non-sensitive logs with credentials removed.

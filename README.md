@@ -1,46 +1,217 @@
 # SmartPick Product Curating System
 
-A full-stack product comparison application with a React frontend, Express backend, and Flask AI/scraper service.
+SmartPick is a full-stack product discovery and comparison application. It combines a React shopping interface, an Express authentication/API server, a Flask product/scraper service, curated catalogs, and optional Gemini/Firebase integrations.
 
-## Project Structure
+## Features
+
+- Browse and search products across multiple categories.
+- View product details, prices, reviews, specifications, and marketplace links.
+- Maintain cart and wishlist state.
+- Register, log in, and verify users with OTP email authentication.
+- Chat with a Gemini-powered shopping assistant.
+- Fetch live or catalog-based product data through the Flask AI service.
+- Use an embedded MongoDB instance for local development.
+- Run the complete application with one root development command.
+
+## Technology Stack
+
+| Layer | Technologies |
+| --- | --- |
+| Frontend | React 19, Vite 7, React Router, Tailwind CSS, Axios, Firebase, Chart.js |
+| API server | Node.js, Express 5, Mongoose, MongoDB, JWT, bcrypt, Nodemailer |
+| AI/data service | Python, Flask, Flask-CORS, scraping and catalog utilities |
+| Package management | npm workspaces-style multi-package scripts and pip |
+| Deployment | Vercel configuration for the frontend |
+
+## Repository Structure
 
 ```text
-client/                 React and Vite frontend
-server/                 Express API, authentication, and email utilities
-ai-service/             Flask product and scraper API
-  data/                 Kaggle/CSV and catalog data
-  docs/                 Dataset setup guides
-  tests/                Manual verification scripts
-scripts/                Catalog and dataset utility scripts
+product-curating-system/
+├── client/                  React and Vite frontend
+│   ├── public/              Static logos and phone assets
+│   └── src/
+│       ├── components/      Shared UI components
+│       ├── context/         Auth, cart, and theme providers
+│       ├── data/            Catalog and fallback product data
+│       ├── pages/           Application routes/pages
+│       └── services/        API and backend service clients
+├── server/                  Express API
+│   ├── models/              MongoDB Mongoose models
+│   ├── routes/              Authentication routes
+│   ├── scripts/             Server utility scripts
+│   └── utils/              Email and helper utilities
+├── ai-service/              Flask product and scraping API
+│   ├── data/                CSV and JSON product catalogs
+│   ├── docs/                Kaggle setup documentation
+│   └── tests/               Scraper and API verification scripts
+├── api/                     Additional serverless-style API code
+├── scripts/                 Catalog generation and data-loading utilities
+├── package.json             Root commands for all services
+├── vercel.json              Frontend deployment configuration
+└── README.md
 ```
 
-## Quick Start
+## Prerequisites
 
-From the repository root:
+- Node.js 18 or newer
+- npm
+- Python 3.10 or newer
+- A virtual environment is recommended for the Python service
+
+## Installation
+
+Clone the repository and install the root, frontend, backend, and Python dependencies:
 
 ```powershell
 npm run install:all
 npm install
+```
+
+The `install:all` command installs dependencies in `client`, `server`, and `ai-service`.
+
+## Environment Configuration
+
+Copy the example environment files:
+
+```powershell
+Copy-Item server/.env.example server/.env
+Copy-Item client/.env.example client/.env.local
+```
+
+### Server environment variables
+
+| Variable | Purpose |
+| --- | --- |
+| `PORT` | Express server port. Defaults to `5000`. |
+| `JWT_SECRET` | Secret used to sign authentication JWTs. |
+| `MONGO_URI` | Optional MongoDB connection string. |
+| `EMAIL_USER` | Gmail account used to send OTP emails. |
+| `EMAIL_PASS` | Gmail app password. |
+| `GEMINI_API_KEY` | API key for the server-side Gemini chat proxy. |
+
+If `MONGO_URI` is omitted, the server starts an embedded MongoDB instance for local development.
+
+### Client environment variables
+
+| Variable | Purpose |
+| --- | --- |
+| `VITE_FIREBASE_*` | Optional Firebase authentication/configuration values. |
+| `VITE_API_URL` | Express API base URL, including `/api`. |
+| `VITE_AI_URL` | Flask AI service base URL. |
+
+The frontend defaults to `http://localhost:5000/api` for the Express API and `http://localhost:5001` for the Flask service.
+
+## Running the Project
+
+Start the frontend, Express server, and Flask service together:
+
+```powershell
 npm run dev
 ```
 
-Services:
+The services run at:
 
-- Frontend: http://localhost:5173
-- Express API: http://localhost:5000
-- Flask AI service: http://localhost:5001
+| Service | URL |
+| --- | --- |
+| React frontend | http://localhost:5173 |
+| Express API | http://localhost:5000 |
+| Flask AI service | http://localhost:5001 |
 
-## Configuration
+To run individual services:
 
-Copy the example environment files and fill in real credentials:
+```powershell
+npm --prefix client run dev
+npm --prefix server start
+python -X utf8 ai-service/app.py
+```
 
-- `server/.env.example` to `server/.env`
-- `client/.env.example` to `client/.env.local`
+## Available Commands
 
-The application uses an embedded MongoDB by default when `MONGO_URI` is omitted. Firebase, Gmail SMTP, and Sarvam credentials are optional for core catalog functionality.
+| Command | Description |
+| --- | --- |
+| `npm run dev` | Start frontend, backend, and AI services concurrently. |
+| `npm run build` | Create the production frontend build. |
+| `npm run lint` | Run ESLint for the frontend. |
+| `npm run install:all` | Install frontend, server, and Python dependencies. |
+| `npm --prefix client run preview` | Preview the built frontend locally. |
 
-## Commands
+## Main Application Routes
 
-- `npm run dev` starts all services
-- `npm run build` builds the frontend
-- `npm run lint` checks frontend code
+| Route | Purpose |
+| --- | --- |
+| `/` | Home page and product discovery. |
+| `/products` | Product listing/search page. |
+| `/product/:id` | Product details. |
+| `/cart` | Shopping cart. |
+| `/wishlist` | Saved products. |
+| `/login` | User login. |
+| `/register` | User registration. |
+
+## API Endpoints
+
+### Express API
+
+| Method | Endpoint | Description |
+| --- | --- | --- |
+| `GET` | `/` | API health/status message. |
+| `POST` | `/api/chat` | Send a Gemini chat request. |
+| `*` | `/api/auth/*` | Registration, login, OTP, and authentication operations. |
+
+### Flask AI service
+
+| Method | Endpoint | Description |
+| --- | --- | --- |
+| `GET` | `/health` | Check service health. |
+| `GET` | `/scrape?query=...` | Scrape/catalog-search products for a query. |
+| `GET` | `/products?category=...` | Get trending or category-filtered products. |
+| `POST` | `/analyze-sentiment` | Analyze a submitted review list; currently returns placeholder output. |
+
+## Data and Catalogs
+
+The repository includes CSV and JSON datasets under `ai-service/data/` and catalog-generation/loading utilities under `scripts/`. Existing catalogs can be used even when live marketplace scraping is unavailable.
+
+## Testing
+
+Verification and diagnostic scripts are available in:
+
+- `ai-service/tests/`
+- `server/test-email.js`
+- `server/check-db.js`
+
+Run an individual Python test or verification script from the repository root, for example:
+
+```powershell
+python ai-service/tests/test_price.py
+```
+
+## Deployment
+
+`vercel.json` configures the Vite frontend build and SPA routing. Set the production client environment variables in Vercel, including `VITE_API_URL` and `VITE_AI_URL`.
+
+The Express and Flask services must be hosted separately or proxied by your deployment platform; update `VITE_API_URL` and `VITE_AI_URL` accordingly.
+
+## Security Notes
+
+- Never commit `.env`, `.env.local`, API keys, JWT secrets, or Gmail app passwords.
+- Use long random values for `JWT_SECRET`.
+- Rotate credentials immediately if they are exposed in source control.
+- The Flask development server is for local development; use a production WSGI server for deployment.
+
+## Project Documentation
+
+| Document | Purpose |
+| --- | --- |
+| [ARCHITECTURE.md](ARCHITECTURE.md) | System diagrams, service boundaries, data flow, and deployment considerations. |
+| [docs/API.md](docs/API.md) | Express and Flask endpoint reference. |
+| [CONTRIBUTING.md](CONTRIBUTING.md) | Local setup, coding guidelines, checks, and pull request process. |
+| [SECURITY.md](SECURITY.md) | Vulnerability reporting and secret-handling guidance. |
+| [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md) | Community participation standards. |
+
+## GitHub Repository Structure
+
+- `.github/ISSUE_TEMPLATE/` contains bug and feature issue forms.
+- `.github/PULL_REQUEST_TEMPLATE.md` provides pull request review criteria.
+- `ARCHITECTURE.md` documents the complete technical architecture.
+- `CONTRIBUTING.md` describes how to develop and submit changes.
+- `SECURITY.md` defines vulnerability-reporting and security practices.
+- `CODE_OF_CONDUCT.md` defines repository participation standards.

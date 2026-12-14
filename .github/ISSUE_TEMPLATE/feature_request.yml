@@ -1,0 +1,41 @@
+name: Feature Request
+description: Suggest an enhancement for SmartPick
+labels:
+  - enhancement
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem
+      description: What user or project problem should this feature solve?
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed Solution
+      description: Describe the desired behavior and affected components.
+    validations:
+      required: true
+  - type: dropdown
+    id: area
+    attributes:
+      label: Component
+      options:
+        - Frontend
+        - Express API
+        - Flask AI/data service
+        - Authentication
+        - Scraping/catalog data
+        - Documentation
+        - Deployment
+    validations:
+      required: true
+  - type: textarea
+    id: acceptance
+    attributes:
+      label: Acceptance Criteria
+      placeholder: |
+        - A user can...
+        - The API returns...
+        - Tests verify...
