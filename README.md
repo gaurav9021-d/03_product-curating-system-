@@ -27,29 +27,114 @@ SmartPick is a full-stack product discovery and comparison application. It combi
 
 ```text
 product-curating-system/
-├── client/                  React and Vite frontend
-│   ├── public/              Static logos and phone assets
+├── .github/
+│   ├── ISSUE_TEMPLATE/          Bug and feature request forms
+│   └── PULL_REQUEST_TEMPLATE.md Pull request checklist
+├── ai-service/                  Python Flask, catalog, and scraping service
+│   ├── data/
+│   │   ├── amazon.csv
+│   │   ├── croma.csv
+│   │   ├── flipkart.csv
+│   │   └── catalogs/           Generated and Kaggle catalog JSON files
+│   ├── docs/                    Kaggle setup guides
+│   ├── tests/                   API, scraper, image, price, and AI tests
+│   ├── app.py                   Flask routes and service entry point
+│   ├── scraper.py               Product matching and marketplace scraping
+│   ├── curated_products.py      Curated product definitions
+│   ├── ai_review_generator.py   Review generation logic
+│   ├── product_catalog.py       Catalog access helpers
+│   ├── product_index.json       Preprocessed product lookup index
+│   └── requirements.txt         Python dependencies
+├── api/
+│   └── chat.js                  Additional chat/API integration
+├── client/                      React 19 and Vite frontend
+│   ├── public/
+│   │   ├── logos/               Marketplace and brand logos
+│   │   └── phones/              Product image assets
 │   └── src/
-│       ├── components/      Shared UI components
-│       ├── context/         Auth, cart, and theme providers
-│       ├── data/            Catalog and fallback product data
-│       ├── pages/           Application routes/pages
-│       └── services/        API and backend service clients
-├── server/                  Express API
-│   ├── models/              MongoDB Mongoose models
-│   ├── routes/              Authentication routes
-│   ├── scripts/             Server utility scripts
-│   └── utils/              Email and helper utilities
-├── ai-service/              Flask product and scraping API
-│   ├── data/                CSV and JSON product catalogs
-│   ├── docs/                Kaggle setup documentation
-│   └── tests/               Scraper and API verification scripts
-├── api/                     Additional serverless-style API code
-├── scripts/                 Catalog generation and data-loading utilities
-├── package.json             Root commands for all services
-├── vercel.json              Frontend deployment configuration
-└── README.md
+│       ├── assets/              Bundled frontend assets
+│       ├── components/          Navbar, footer, cards, chatbot, and shared UI
+│       ├── context/             Authentication, cart, and theme state
+│       ├── data/               Curated, fallback, and mock product data
+│       ├── pages/              Home, products, details, cart, and account pages
+│       ├── services/           Axios API client
+│       ├── App.jsx              Application routes and providers
+│       ├── main.jsx             React browser entry point
+│       └── firebase.js          Firebase initialization
+├── docs/
+│   └── API.md                   Express and Flask API reference
+├── scripts/                     Catalog and Kaggle data utilities
+├── server/                      Express API and authentication server
+│   ├── models/                  Mongoose User and OTP models
+│   ├── routes/                  Authentication endpoints
+│   ├── scripts/                Database utility scripts
+│   ├── utils/                   Email delivery utilities
+│   └── server.js                Express entry point
+├── .env.example                 Environment variable examples
+├── .gitignore                   Repository ignored files
+├── ARCHITECTURE.md              Detailed technical architecture
+├── CODE_OF_CONDUCT.md           Community standards
+├── CONTRIBUTING.md              Development and contribution guide
+├── SECURITY.md                  Security and vulnerability policy
+├── package.json                 Root development/build commands
+├── vercel.json                  Vercel frontend deployment settings
+└── README.md                    Project overview and setup guide
 ```
+
+## Architecture Overview
+
+```mermaid
+flowchart LR
+    Browser[Web Browser]
+
+    subgraph Frontend[React + Vite Frontend]
+        Routes[React Router Pages]
+        Providers[Auth, Cart, and Theme Providers]
+        State[Local Storage and Browser State]
+        ApiClient[Axios API Client]
+    end
+
+    subgraph Express[Node.js Express API]
+        Auth[OTP and JWT Authentication]
+        Chat[Gemini Chat Proxy]
+        MongoDB[(MongoDB or Embedded MongoDB)]
+    end
+
+    subgraph Flask[Python Flask AI/Data Service]
+        Catalog[CSV and JSON Catalogs]
+        Index[Product Index]
+        Scraper[Marketplace and Smart Matching]
+    end
+
+    Firebase[Firebase Authentication and Firestore]
+    Gemini[Gemini API]
+    Marketplaces[Amazon, Flipkart, Croma, and Meesho]
+
+    Browser --> Routes
+    Routes --> Providers
+    Providers --> State
+    Routes --> ApiClient
+    Providers --> Firebase
+    ApiClient -->|/api/auth/*| Auth
+    ApiClient -->|/api/chat| Chat
+    Chat --> Gemini
+    Auth --> MongoDB
+    ApiClient -->|/scrape and /products| Scraper
+    Scraper --> Catalog
+    Scraper --> Index
+    Scraper --> Marketplaces
+```
+
+### Request Flow
+
+1. The React frontend renders pages and manages local cart, wishlist, theme, and authentication state.
+2. Firebase handles client authentication where configured.
+3. The Express server handles registration, OTP verification, password authentication, JWT issuance, and Gemini chat proxy requests.
+4. MongoDB stores Express users and OTP records. Embedded MongoDB is used during local development if `MONGO_URI` is absent.
+5. The Flask service searches curated catalogs and the product index, or attempts marketplace scraping and fallback matching.
+6. Vercel hosts the frontend build. Express and Flask should be deployed as separate services or through a platform-supported proxy.
+
+For service boundaries, database details, sequence diagrams, and deployment considerations, see [ARCHITECTURE.md](ARCHITECTURE.md).
 
 ## Prerequisites
 
